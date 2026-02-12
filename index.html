@@ -278,9 +278,7 @@
         .event-log-item .log-date, .pomo-log-item .log-date { color: #888; font-size: 0.8em; display: block; margin-bottom: 8px; }
         .event-log-item .log-text, .pomo-log-item .log-text { font-size: 1rem; line-height: 1.6; font-style: italic; color: #ddd; }
 
-        #mode-switch-btn { position: absolute; top: 15px; right: 15px; background: transparent; border: 1px solid var(--accent-color); color: var(--accent-color); border-radius: 4px; padding: 8px 12px; cursor: pointer; font-size: 0.9em; z-index: 10; transition: all 0.3s; font-family: 'Noto Sans SC', sans-serif; font-weight: bold; letter-spacing: 1px; }
-        #mode-switch-btn:hover { background: rgba(242, 179, 196, 0.15); box-shadow: 0 0 15px rgba(242, 179, 196, 0.3); }
-        
+                    
         #pomodoro-container { display: none; flex-direction: column; align-items: center; justify-content: center; height: 100%; padding: 20px; }
         .timer-circle-container { position: relative; width: 250px; height: 250px; margin: 20px 0; display: flex; justify-content: center; align-items: center; }
         .timer-svg { transform: rotate(-90deg); width: 100%; height: 100%; }
@@ -481,6 +479,290 @@
     background-color: var(--knockturn-color); /*以此区分*/
 }
 /* --- 每日任务样式结束 --- */
+/* --- 🎵 音乐播放器专属样式 (Ins黑粉风) --- */
+/* 1. 音乐按钮样式（放在底部栏的） */
+       
+/* --- [Antigravity 修改] 音乐播放器样式开始 --- */
+
+/* 2. 音乐播放器专用模态框 */
+#music-modal {
+    display: none; 
+    position: fixed; 
+    z-index: 2000; 
+    left: 0; top: 0; 
+    width: 100%; height: 100%; 
+    background-color: rgba(0, 0, 0, 0.6); 
+    backdrop-filter: blur(5px);
+    justify-content: center; 
+    align-items: center;
+}
+
+/* 3. 播放器卡片本体 */
+.music-player-card {
+    background: rgba(30, 30, 30, 0.95);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(242, 179, 196, 0.3);
+    border-radius: 25px;
+    padding: 30px;
+    width: 90%;
+    max-width: 450px;
+    color: #EAD0D8;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+}
+
+/* 关闭按钮 */
+.music-close-btn {
+    position: absolute;
+    top: 15px; right: 15px;
+    background: transparent;
+    border: none;
+    color: #666;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: color 0.3s;
+    z-index: 10;
+}
+.music-close-btn:hover { color: #F2B3C4; }
+
+/* [核心修改] 黑胶唱片样式 */
+.album-art-container {
+    position: relative;
+    width: 180px; height: 180px;
+    margin-bottom: 20px;
+    cursor: pointer; /* 鼠标变成手型，提示可点击 */
+}
+
+/* 黑胶外圈 */
+.album-art {
+    width: 100%; height: 100%;
+    border-radius: 50%;
+    background: #111; /* 黑胶底色 */
+    /* 模拟唱片纹路 */
+    background-image: repeating-radial-gradient(
+      #111 0, 
+      #111 2px,
+      #222 3px, 
+      #222 4px
+    );
+    border: 4px solid #000;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    animation: rotateArt 8s linear infinite;
+    animation-play-state: paused; /* 默认不转 */
+    position: relative;
+}
+
+.album-art.playing { animation-play-state: running; }
+
+/* 唱片内圈（封面图） */
+.album-inner-img {
+    width: 65%; 
+    height: 65%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #F2B3C4; /* 粉色内环 */
+    background-color: #333;
+    pointer-events: none; /* 让点击穿透到父容器 */
+}
+
+/* 更换封面的提示文字（悬停时显示） */
+.change-cover-hint {
+    position: absolute;
+    bottom: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.8rem;
+    color: #888;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+    white-space: nowrap;
+}
+.album-art-container:hover .change-cover-hint { opacity: 1; }
+
+@keyframes rotateArt { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* 歌曲信息 */
+.song-info { text-align: center; margin-bottom: 20px; width: 100%; }
+.song-title { font-size: 1.4rem; font-weight: bold; color: #fff; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.song-artist { font-size: 0.9rem; color: var(--accent-color); }
+
+/* 控制按钮区 */
+.player-controls {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+    width: 100%;
+}
+
+.ctrl-btn {
+    background: transparent;
+    border: none;
+    color: #F2B3C4 !important; 
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 0 2px rgba(0,0,0,0.8)); 
+}
+
+.ctrl-btn:hover { 
+    color: #FFD1DC !important; 
+    transform: scale(1.1); 
+    filter: drop-shadow(0 0 5px #F2B3C4);
+}
+
+.play-btn-main { margin: 0 15px; }
+
+/* --- [Antigravity 修改] 音乐播放器样式结束 --- */
+
+        
+        /* 循环按钮激活状态：粉色 + 加个小点 */
+        .loop-btn.active { 
+            color: #F2B3C4 !important; 
+            position: relative;
+        }
+        .loop-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            width: 4px;
+            height: 4px;
+            background-color: #F2B3C4;
+            border-radius: 50%;
+        }
+
+        /* --- 修改结束 --- */
+/* --- 修复布局：添加歌曲区域改为竖向排列，防止飞出 --- */
+.add-song-area {
+    width: 100%;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    padding-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.input-row { 
+    display: flex; 
+    flex-direction: column; /* 【核心修改】这里改成 column，让输入框竖着放 */
+    gap: 10px;              /* 输入框之间的间距 */
+    width: 100%;
+}
+
+.music-input {
+    width: 100%;            /* 【核心修改】宽度占满 */
+    background: #000;       /* 背景改成黑色，更酷 */
+    border: 1px solid #444;
+    padding: 10px;          /* 增加一点内边距，打字舒服 */
+    border-radius: 8px;
+    color: #F2B3C4;         /* 输入文字也是粉色 */
+    font-size: 0.9rem;
+    box-sizing: border-box; /* 防止边框撑大宽度 */
+}
+
+.music-input::placeholder {
+    color: #666;            /* 提示文字颜色淡一点 */
+}
+
+.add-btn {
+    background: #F2B3C4;    /* 按钮背景粉色 */
+    color: #000;            /* 文字黑色 */
+    border: none;
+    padding: 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    width: 100%;            /* 按钮也占满宽度，整齐 */
+    margin-top: 5px;
+    transition: all 0.2s;
+}
+
+.add-btn:hover {
+    background: #fff;       /* 鼠标放上去变白 */
+    box-shadow: 0 0 10px #F2B3C4;
+}
+
+/* 播放列表 */
+.playlist-container {
+    width: 100%;
+    max-height: 150px;
+    overflow-y: auto;
+    margin-top: 10px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    padding: 5px;
+}
+.playlist-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    cursor: pointer;
+    font-size: 0.9rem;
+    color: #aaa;
+}
+.playlist-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+.playlist-item.active { color: var(--accent-color); font-weight: bold; }
+.delete-song { color: #D98989; cursor: pointer; margin-left: 10px; }
+        /* --- [Antigravity 修改] 统一按钮样式开始 --- */
+        
+        /* 1. 同时设置两个按钮的基础样式，保证一模一样 */
+        #mode-switch-btn, #music-btn {
+            position: absolute;       /* 绝对定位，为了放在右上角 */
+            right: 15px;              /* 靠右距离 */
+            width: 100px;             /* 统一宽度 */
+            height: 36px;             /* 统一高度 */
+            
+            /* 核心风格：黑底、粉字、粉边框 */
+            background-color: #000000; 
+            color: #F2B3C4; 
+            border: 1px solid #F2B3C4; 
+            
+            /* 核心形状：50px 是大圆角，会让按钮变成胶囊形状 */
+            border-radius: 50px;      
+            
+            /* 字体与布局 */
+            font-size: 0.9em;
+            font-weight: bold;
+            cursor: pointer;          /* 鼠标放上去变小手 */
+            z-index: 20;              /* 保证在最上层 */
+            transition: all 0.3s ease;/* 平滑的动画效果 */
+            
+            /* 让文字在按钮里绝对居中 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            letter-spacing: 1px;      /* 文字间距稍微拉开一点点，更精致 */
+        }
+
+        /* 2. 单独设置它们的高度位置，防止重叠 */
+        #mode-switch-btn {
+            top: 15px;  /* 切换按钮在最上面 */
+        }
+
+        #music-btn {
+            top: 60px;  /* 歌单按钮在它下面 */
+        }
+
+        /* 3. 同时设置两个按钮的鼠标悬停效果 */
+        #mode-switch-btn:hover, #music-btn:hover {
+            background-color: #F2B3C4;       /* 鼠标放上去背景变粉 */
+            color: #000000;                  /* 文字变黑 */
+            box-shadow: 0 0 15px rgba(242, 179, 196, 0.6); /* 添加唯美的粉色光晕 */
+            transform: translateY(-2px);     /* 按钮微微上浮，更有灵动感 */
+        }
+        
+        /* --- [Antigravity 修改] 统一按钮样式结束 --- */
 
  </style>
 </head>
@@ -2359,22 +2641,78 @@ function init() {
     document.body.innerHTML = `
     <div class="main-container">
         <div class="character-container">
-         <!-- ✅ 粘贴这段新代码 --> <!-- 这是一个横向排列的容器 --> <div style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 5px;">          <!-- 左边：放按钮和隐藏的文件输入框 -->     <div style="display: flex; flex-direction: column; justify-content: flex-start;">         <input type="file" id="photo-upload" accept="image/*" style="display: none;">         <!-- 我把按钮样式改了一下，让它变成竖着的长条，或者小图标，放在左边不占地方 -->         <button id="change-photo-btn" style="             background: rgba(0,0,0,0.3);              border: 1px dashed var(--accent-color);              color: var(--accent-color);              border-radius: 5px;              cursor: pointer;              padding: 10px 5px;              font-size: 1.2rem;              opacity: 0.7;              height: 320px; /* 让按钮高度和照片一样，看起来整齐 */             width: 15px;   /* 宽度固定 */             display: flex;              align-items: center;              justify-content: center;             transition: all 0.2s;         " title="点击更换照片"> </button>     </div> 
-     <!-- 右边：放照片 -->     <div style="flex-grow: 1;">         <a href="#" id="character-image-link">             <!-- 注意：我把照片原本的 margin-bottom 去掉了，因为外层容器已经加了 -->             <img id="character-image" src="https://youke1.picui.cn/s1/2025/11/04/6909970919b92.jpg" alt="Noah Sidrian" style="margin-bottom: 0;">         </a>      </div> </div><h2 id="character-name">诺亚·司德里安</h2>
+            <!-- 头像和名字区域 -->
+            <div style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 5px;">
+                <div style="display: flex; flex-direction: column; justify-content: flex-start;">
+                    <input type="file" id="photo-upload" accept="image/*" style="display: none;">
+                    <button id="change-photo-btn" style="background: rgba(0,0,0,0.3); border: 1px dashed var(--accent-color); color: var(--accent-color); border-radius: 5px; cursor: pointer; padding: 10px 5px; font-size: 1.2rem; opacity: 0.7; height: 320px; width: 15px; display: flex; align-items: center; justify-content: center; transition: all 0.2s;" title="点击更换照片"></button>
+                </div>
+                <div style="flex-grow: 1;">
+                    <a href="#" id="character-image-link">
+                        <img id="character-image" src="https://youke1.picui.cn/s1/2025/11/04/6909970919b92.jpg" alt="Noah Sidrian" style="margin-bottom: 0;">
+                    </a>
+                </div>
+            </div>
+            <h2 id="character-name">诺亚·司德里安</h2>
+            
+            <!-- 日期时间 -->
             <div id="time-display-container"><div id="date-display"></div><div id="time-display"></div></div>
+            
+            <!-- 环境状态 -->
             <div class="environment-status">场景: <span id="current-scene"></span> | 天气: <span id="current-weather"></span></div>
+            
+            <!-- 关系状态 -->
             <div id="relationship-status">当前关系: <span id="relationship-level"></span><div class="progress-bar"><div id="relationship-progress" class="progress-bar-inner"></div></div><div class="stat-bar-label">心情: <span id="mood-value"></span></div><div class="progress-bar"><div id="mood-progress" class="progress-bar-inner"></div></div><div class="stat-bar-label">专注: <span id="focus-value"></span></div><div class="progress-bar"><div id="focus-progress" class="progress-bar-inner"></div></div></div>
+            
+            <!-- 对话框 -->
             <div class="dialogue-box"><p id="dialogue-text"></p><p id="streak-counter"></p></div>
-                       <!-- --- 修改开始：将数据包在一行 --- -->             <div class="stats">                 <div class="stats-info-row">                     <div>专注点: <span id="focus-points">0</span></div>                     <p style="margin:0;">已掌握: <span id="mastered-count">0</span> / <span id="total-count">0</span></p>                 </div>                 <!-- 下面是按钮区域，保持原样连接在后面 -->                 <div id="action-buttons-container" class="action-buttons"><button id="shop-btn" class="action-btn">对角巷</button><button id="review-btn" class="action-btn">错题回顾</button><button id="scene-btn" class="action-btn" disabled>场景切换</button><button id="achievement-btn" class="action-btn">秘密成就</button><button id="log-btn" class="action-btn">诺亚的日记</button><button id="task-btn" class="action-btn">每日打卡</button>
-<button id="reset-btn" class="action-btn">重置契约</button><button id="book-btn" class="action-btn">切换词书</button> <button id="export-btn" class="action-btn">导出存档</button>  <button id="import-btn" class="action-btn">导入存档</button>  <input type="file" id="import-file-input" style="display: none;" accept=".json"></div>             </div>             <!-- --- 修改结束 --- -->
+            
+            <!-- 底部数据和按钮 -->
+            <div class="stats">
+                <div class="stats-info-row">
+                    <div>专注点: <span id="focus-points">0</span></div>
+                    <p style="margin:0;">已掌握: <span id="mastered-count">0</span> / <span id="total-count">0</span></p>
+                </div>
+                <div id="action-buttons-container" class="action-buttons">
+                    <button id="shop-btn" class="action-btn">对角巷</button>
+                    <button id="review-btn" class="action-btn">错题回顾</button>
+                    <button id="scene-btn" class="action-btn" disabled>场景切换</button>
+                    <button id="achievement-btn" class="action-btn">秘密成就</button>
+                    <button id="log-btn" class="action-btn">诺亚的日记</button>
+                    <button id="task-btn" class="action-btn">每日打卡</button>
+                    <button id="reset-btn" class="action-btn">重置契约</button>
+                    <button id="book-btn" class="action-btn">切换词书</button>
+                    <button id="export-btn" class="action-btn">导出存档</button>
+                    <button id="import-btn" class="action-btn">导入存档</button>
+                    <input type="file" id="import-file-input" style="display: none;" accept=".json">
+                </div>
+            </div>
         </div>
+
         <div class="game-container">
             <button id="mode-switch-btn">切换模式</button>
+            <button id="music-btn" class="action-btn">歌单</button>
+            
+            <!-- 单词学习界面 -->
             <div id="word-learning-interface">
                 <h1 id="game-title">备考契约</h1>
-                <div class="word-display"><div id="noah-thought"></div><h2 id="word" class="hidden">Word</h2><p id="phonetic" class="hidden"></p><p id="meaning-prompt" class="hidden"></p></div>
-                <div class="game-area"><div id="multiple-choice-container" class="options-container hidden"></div><div id="spelling-container" class="spelling-container hidden"><input type="text" id="spelling-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"><button id="spelling-submit-btn">确认</button></div><div id="feedback-container" class="feedback-container"></div></div>
+                <div class="word-display">
+                    <div id="noah-thought"></div>
+                    <h2 id="word" class="hidden">Word</h2>
+                    <p id="phonetic" class="hidden"></p>
+                    <p id="meaning-prompt" class="hidden"></p>
+                </div>
+                <div class="game-area">
+                    <div id="multiple-choice-container" class="options-container hidden"></div>
+                    <div id="spelling-container" class="spelling-container hidden">
+                        <input type="text" id="spelling-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false">
+                        <button id="spelling-submit-btn">确认</button>
+                    </div>
+                    <div id="feedback-container" class="feedback-container"></div>
+                </div>
             </div>
+            
+            <!-- 番茄钟界面 -->
             <div id="pomodoro-container">
                 <h1 style="color: var(--accent-color);">永恒守望</h1>
                 <div class="pomo-settings">
@@ -2409,7 +2747,25 @@ function init() {
             </div>
         </div>
     </div>
-    <div id="generic-modal" class="modal"><div class="modal-content"><h2 id="modal-title"></h2><div class="modal-body" id="modal-body"></div><div id="modal-choices"></div><button id="modal-close-btn" class="close-btn">关闭</button></div></div>`;
+
+    <!-- 通用弹窗 -->
+    <div id="generic-modal" class="modal">
+        <div class="modal-content">
+            <h2 id="modal-title"></h2>
+            <div class="modal-body" id="modal-body"></div>
+            <div id="modal-choices"></div>
+            <button id="modal-close-btn" class="close-btn">关闭</button>
+        </div>
+    </div>
+
+        <!-- 🎵 独立的音乐播放器模态框 -->     <div id="music-modal">         <div class="music-player-card">             <button class="music-close-btn" id="close-music-ui">×</button>                          <!-- 隐藏的文件上传控件 -->             <input type="file" id="cover-upload" accept="image/*" style="display: none;">                          <!-- 黑胶唱片区域 -->             <div class="album-art-container" id="vinyl-record-container">                 <div class="album-art" id="album-art">                     <!-- 默认封面图 -->                     <img src="https://picui.cn/free-pic/2024/05/98a72b0c3609fc6fce224a1b02b542c9.jpg" class="album-inner-img" id="album-img" alt="Cover">                 </div>                 <div class="change-cover-hint">点击更换封面</div>             </div> 
+             <div class="song-info">                 <div class="song-title" id="music-title">未播放</div>                 <div class="song-artist" id="music-status">点击播放键开始</div>             </div> 
+            <div class="player-controls">                  <!-- 循环按钮 -->                  <button class="ctrl-btn loop-btn" id="loop-btn" title="切换模式">                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><path d="M7 23l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>                  </button>                                    <!-- 上一首 -->                  <button class="ctrl-btn" id="prev-btn">                      <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>                  </button>                                    <!-- 播放/暂停 -->                  <button class="ctrl-btn play-btn-main" id="play-pause-btn">                       <svg width="50" height="50" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>                  </button> 
+                  <!-- 下一首 (这就是你缺失的部分！) -->                  <button class="ctrl-btn" id="next-btn">                      <svg width="30" height="30" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>                  </button>              </div> 
+              <!-- 添加歌曲区域 -->              <div class="add-song-area">                  <div class="input-row">                      <input type="text" id="new-song-name" class="music-input" placeholder="歌名 (例如: 诺亚的白噪音)">                      <input type="text" id="new-song-url" class="music-input" placeholder="MP3链接 (.mp3)">                  </div>                  <button class="add-btn" id="add-song-btn">添加歌曲</button>              </div> 
+              <!-- 播放列表 -->              <div class="playlist-container" id="playlist-view">                  <!-- JS会在这里生成歌单 -->              </div> 
+              <!-- 核心：隐藏的音频标签 (缺少这个会导致程序崩溃) -->              <audio id="audio-player" style="display:none;"></audio>          </div>      </div>     `;
+
     
     Object.assign(el, { body: document.body, characterName: document.getElementById('character-name'), gameTitle: document.getElementById('game-title'), noahThought: document.getElementById('noah-thought'), word: document.getElementById('word'), phonetic: document.getElementById('phonetic'), meaningPrompt: document.getElementById('meaning-prompt'), mcqContainer: document.getElementById('multiple-choice-container'), spellContainer: document.getElementById('spelling-container'), spellInput: document.getElementById('spelling-input'), spellBtn: document.getElementById('spelling-submit-btn'), feedbackContainer: document.getElementById('feedback-container'), dialogue: document.getElementById('dialogue-text'), streak: document.getElementById('streak-counter'), relLevel: document.getElementById('relationship-level'), relProgress: document.getElementById('relationship-progress'), moodProgress: document.getElementById('mood-progress'), moodValue: document.getElementById('mood-value'), focusProgress: document.getElementById('focus-progress'), focusValue: document.getElementById('focus-value'), masteredCount: document.getElementById('mastered-count'), totalCount: document.getElementById('total-count'), charImgLink: document.getElementById('character-image-link'), shopBtn: document.getElementById('shop-btn'), reviewBtn: document.getElementById('review-btn'), sceneBtn: document.getElementById('scene-btn'), achievementBtn: document.getElementById('achievement-btn'), logBtn: document.getElementById('log-btn'), focusPoints: document.getElementById('focus-points'), dateDisplay: document.getElementById('date-display'), timeDisplay: document.getElementById('time-display'), modal: document.getElementById('generic-modal'), modalTitle: document.getElementById('modal-title'), modalBody: document.getElementById('modal-body'), modalChoices: document.getElementById('modal-choices'), modalCloseBtn: document.getElementById('modal-close-btn'), currentScene: document.getElementById('current-scene'), currentWeather: document.getElementById('current-weather'), envStatus: document.querySelector('.environment-status'), actionButtonsContainer: document.getElementById('action-buttons-container'), resetBtn: document.getElementById('reset-btn') });
     
@@ -2514,6 +2870,8 @@ el.resetBtn.addEventListener('click', resetGame);
     el.startTimerBtn.addEventListener('click', startPomodoro);
     el.pauseTimerBtn.addEventListener('click', pausePomodoro);
     el.resetTimerBtn.addEventListener('click', resetPomodoro);
+initMusicPlayer(); // 🎵 启动音乐模块
+
     if (!state.profile.name) setupProfile(); else runGame();
 }
 
@@ -4554,6 +4912,226 @@ function checkNoahSpotCheck() {
         }
     }
     return false;
+}
+
+// --- 🎵 音乐播放器逻辑 V2.0 (Antigravity 定制版) ---
+const musicState = {
+   // --- 修改后的代码 (直接复制下面这段替换原来的 playlist 部分) ---
+playlist: [
+    { name: "神姬", url: "https://music.163.com/song/media/outer/url?id=1981095072.mp3" },
+    { name: "Ride It", url: "https://music.163.com/song/media/outer/url?id=18622197.mp3" },
+    { name: "Bad Word", url: "https://music.163.com/song/media/outer/url?id=2029145345.mp3" }
+],
+
+    currentIndex: 0,
+    isPlaying: false,
+    loopMode: 0, // 0=列表循环(List), 1=单曲循环(Single), 2=随机播放(Shuffle)
+};
+
+// 三种图标的 SVG 代码 (你自己画的图标)
+const LOOP_ICONS = [
+    // 0. 列表循环 (两个箭头追逐)
+    `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 1l4 4-4 4"></path><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><path d="M7 23l-4-4 4-4"></path><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>`,
+    
+    // 1. 单曲循环 (箭头中间有个1)
+    `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><text x="12" y="15" font-size="8" text-anchor="middle" fill="currentColor" stroke="none" font-weight="bold">1</text></svg>`,
+    
+    // 2. 随机播放 (交叉的箭头)
+    `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"></polyline><line x1="4" y1="20" x2="21" y2="3"></line><polyline points="21 16 21 21 16 21"></polyline><line x1="15" y1="15" x2="21" y2="21"></line><line x1="4" y1="4" x2="9" y2="9"></line></svg>`
+];
+
+function initMusicPlayer() {
+    const musicModal = document.getElementById('music-modal');
+    const audio = document.getElementById('audio-player');
+    const playBtn = document.getElementById('play-pause-btn');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const loopBtn = document.getElementById('loop-btn');
+    const titleEl = document.getElementById('music-title');
+    const statusEl = document.getElementById('music-status');
+    const albumArt = document.getElementById('album-art');
+    const playlistView = document.getElementById('playlist-view');
+    
+    // 图片上传相关
+    const vinylContainer = document.getElementById('vinyl-record-container');
+    const coverUpload = document.getElementById('cover-upload');
+    const albumImg = document.getElementById('album-img');
+
+    // 1. 点击黑胶唱片更换图片
+    vinylContainer.addEventListener('click', () => {
+        coverUpload.click();
+    });
+
+    coverUpload.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                albumImg.src = event.target.result;
+                // 保存到本地，这样刷新后还在
+                localStorage.setItem('noah_music_cover', event.target.result);
+                showFloatingText("封面已更换", "#F2B3C4");
+            };
+            reader.readAsDataURL(file);
+        }
+    });
+
+    // 加载保存的封面
+    const savedCover = localStorage.getItem('noah_music_cover');
+    if (savedCover) albumImg.src = savedCover;
+
+    // 2. 界面开关
+    document.getElementById('music-btn').addEventListener('click', () => {
+        musicModal.style.display = 'flex';
+        renderPlaylist();
+    });
+    document.getElementById('close-music-ui').addEventListener('click', () => {
+        musicModal.style.display = 'none';
+    });
+
+    // 3. 播放控制
+    playBtn.addEventListener('click', () => {
+        if (musicState.playlist.length === 0) return;
+        if (audio.paused) {
+            if (!audio.src) loadSong(musicState.currentIndex);
+            audio.play().catch(e => alert("播放出错：" + e));
+            musicState.isPlaying = true;
+        } else {
+            audio.pause();
+            musicState.isPlaying = false;
+        }
+        updatePlayerUI();
+    });
+
+    prevBtn.addEventListener('click', () => switchSong(-1));
+    nextBtn.addEventListener('click', () => switchSong(1));
+
+    function switchSong(direction) {
+        if (musicState.playlist.length === 0) return;
+        
+        if (musicState.loopMode === 2) { 
+            // 随机模式：随机切歌
+            musicState.currentIndex = Math.floor(Math.random() * musicState.playlist.length);
+        } else {
+            // 正常切歌
+            musicState.currentIndex += direction;
+            if (musicState.currentIndex >= musicState.playlist.length) musicState.currentIndex = 0;
+            if (musicState.currentIndex < 0) musicState.currentIndex = musicState.playlist.length - 1;
+        }
+        
+        loadSong(musicState.currentIndex);
+        audio.play();
+        musicState.isPlaying = true;
+        updatePlayerUI();
+    }
+
+    function loadSong(index) {
+        const song = musicState.playlist[index];
+        audio.src = song.url;
+        titleEl.textContent = song.name;
+        renderPlaylist();
+    }
+
+    // 4. [核心修改] 循环模式切换 (无弹窗，只换图标)
+    loopBtn.addEventListener('click', () => {
+        // 模式在 0 -> 1 -> 2 -> 0 之间循环
+        musicState.loopMode = (musicState.loopMode + 1) % 3;
+        
+        // 更新图标
+        loopBtn.innerHTML = LOOP_ICONS[musicState.loopMode];
+        
+        // 更新状态文字 (可选，显示在歌名下方)
+        const modeNames = ["列表循环", "单曲循环", "随机播放"];
+        statusEl.textContent = musicState.isPlaying ? ("正在播放 - " + modeNames[musicState.loopMode]) : "已暂停";
+    });
+
+    // 5. 自动播放逻辑
+    audio.addEventListener('ended', () => {
+        if (musicState.loopMode === 1) {
+            // 单曲循环：重头放
+            audio.currentTime = 0;
+            audio.play();
+        } else if (musicState.loopMode === 2) {
+            // 随机播放
+            musicState.currentIndex = Math.floor(Math.random() * musicState.playlist.length);
+            loadSong(musicState.currentIndex);
+            audio.play();
+        } else {
+            // 列表循环：下一首
+            switchSong(1);
+        }
+    });
+
+    // 6. 更新UI
+    function updatePlayerUI() {
+        if (musicState.isPlaying) {
+            playBtn.innerHTML = '<svg width="50" height="50" viewBox="0 0 24 24" fill="currentColor"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>';
+            albumArt.classList.add('playing');
+            const modeNames = ["列表循环", "单曲循环", "随机播放"];
+            statusEl.textContent = "正在播放 - " + modeNames[musicState.loopMode];
+        } else {
+            playBtn.innerHTML = '<svg width="50" height="50" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+            albumArt.classList.remove('playing');
+            statusEl.textContent = "已暂停";
+        }
+    }
+
+    // 7. 添加歌曲逻辑
+    document.getElementById('add-song-btn').addEventListener('click', () => {
+        const name = document.getElementById('new-song-name').value.trim();
+        const url = document.getElementById('new-song-url').value.trim();
+        if (name && url) {
+            musicState.playlist.push({ name, url });
+            renderPlaylist();
+            document.getElementById('new-song-name').value = '';
+            document.getElementById('new-song-url').value = '';
+            showFloatingText("添加成功", "#89D9A2");
+            if (musicState.playlist.length === 1) loadSong(0);
+        }
+    });
+
+    // 8. 渲染列表
+    function renderPlaylist() {
+        playlistView.innerHTML = '';
+        musicState.playlist.forEach((song, idx) => {
+            const div = document.createElement('div');
+            div.className = `playlist-item ${idx === musicState.currentIndex ? 'active' : ''}`;
+            div.innerHTML = `
+                <span onclick="playSpecificSong(${idx})">${idx + 1}. ${song.name}</span>
+                <span class="delete-song" onclick="deleteSong(event, ${idx})">×</span>
+            `;
+            playlistView.appendChild(div);
+        });
+    }
+
+    // 暴露全局函数
+    window.playSpecificSong = (index) => {
+        musicState.currentIndex = index;
+        loadSong(index);
+        audio.play();
+        musicState.isPlaying = true;
+        updatePlayerUI();
+    };
+
+    window.deleteSong = (e, index) => {
+        e.stopPropagation();
+        if(confirm("删除这首歌？")) {
+            if (index === musicState.currentIndex) {
+                audio.pause();
+                musicState.isPlaying = false;
+                audio.src = "";
+                titleEl.textContent = "已停止";
+                updatePlayerUI();
+            }
+            if (index < musicState.currentIndex) musicState.currentIndex--;
+            musicState.playlist.splice(index, 1);
+            renderPlaylist();
+        }
+    };
+    
+    // 初始化时更新一下图标和列表
+    loopBtn.innerHTML = LOOP_ICONS[musicState.loopMode];
+    renderPlaylist();
 }
 
 
