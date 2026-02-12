@@ -441,6 +441,46 @@
     color: #89D9A2 !important;
     box-shadow: 0 0 10px rgba(137, 217, 162, 0.3);
 }
+/* --- 每日任务样式开始 --- */
+.task-progress-container {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid #444;
+    border-radius: 8px;
+    padding: 10px;
+    margin-bottom: 10px;
+    width: 100%;
+}
+.task-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 5px;
+    font-size: 0.9rem;
+    color: #ccc;
+}
+.task-bar-bg {
+    flex-grow: 1;
+    height: 6px;
+    background: #333;
+    border-radius: 3px;
+    margin: 0 10px;
+    overflow: hidden;
+}
+.task-bar-fill {
+    height: 100%;
+    background: var(--accent-color);
+    width: 0%;
+    transition: width 0.3s ease;
+}
+.streak-badge {
+    color: var(--focus-color);
+    font-weight: bold;
+    text-shadow: 0 0 5px rgba(255, 213, 79, 0.3);
+}
+#task-btn {
+    background-color: var(--knockturn-color); /*以此区分*/
+}
+/* --- 每日任务样式结束 --- */
 
  </style>
 </head>
@@ -1975,6 +2015,26 @@ const shopItems = [
 const noah = {
     levels: [ { name: "青梅竹马", affection: 0 }, { name: "吃醋的BF", affection: 200 }, { name: "忠贞小狗", affection: 1200 }, { name: "灵魂伴侣", affection: 4000 }, { name: "【无上爱意】", affection: 10000 } ],
     dialogue: {
+        // --- 新增：学习过程中的随机语录 ---
+        learning_stage: [
+            "很好。再认一次，加深印象。",
+            "不错，第一次就记住了？但这还不够。",
+            "正确的判断。别骄傲，继续保持。",
+            "看来你的记忆力今天在线。我们趁热打铁。",
+            "就是这样。把这个词刻进你的脑子里，就像把我刻进你心里一样。",
+            "Logic checks out. 下一步。",
+            "有点意思，你比我想象的学得快。"
+        ],
+        // --- 新增：彻底掌握时的随机语录 ---
+        mastered: [
+            "掌握了。已移入复习队列。",
+            "很好，这个词现在属于你了。正如我属于你。",
+            "完美的拼写。看来我不需要惩罚你了。",
+            "Excellent. 你的词汇量正在赶上你的野心。",
+            "这个词已经构不成威胁了。下一个挑战。",
+            "记忆已加固。希望你对我也有这种记忆力。"
+        ],
+
         // --- 【新增代码 1】场景专属对话库 ---
         scenes: {
             'library': [
@@ -2099,20 +2159,112 @@ const noah = {
         levelUp: [ "" , "诺亚·司德里安把乐乐拉到身边，蓝宝石般的眼睛盯着你。“最近学习效率不错，但和别人走得太近了。别忘了，你只是我一个人的best friend。记住，你的BF随时在看着你。”" , "诺亚·司德里安突然从背后抱住乐乐，下巴抵在你肩上，声音低沉而危险。“Boyfriend就Boyfriend，非要我掰开了揉碎了说？Fine. 但你要是敢用这个称呼叫别人——我不介意让你见识一下‘B’开头的其他单词，比如'Berserk'。懂了？”" , "诺亚·司德里安握住乐乐的手，十指紧扣。“我还希望我们会一直有话能说，到半个世纪后你还在告诉我你被哪一部作品触动，这样我就能在看完后陪你到苏格兰高地掉掉眼-…所以，快点搞定这些破单词，我们的未来还有很多事要做。”" , `乐乐完成了最后一个单词。诺亚·司德里安收起你的书，湛蓝的眼眸里是毫不掩饰的欲望和爱意。\n\n“恭喜你，my best friend，my lover，我的一切。”\n\n他将你打横抱起，走向卧室。\n\n“理论学习结束了。现在，该进行我们之间更重要的实践课了。你的BF会亲自'指导'，确保你对每一个'知识点'都记忆深刻，身体力行……”` ] }
 };
 
+// --- 修改 1：替换整个 achievements 对象 ---
 const achievements = {
-    wordMaster10: { name: "初窥门径", desc: "征服10个单词。", unlocked: false, journalEntries: ["她征服了最初的10个单词。这是一个微不足道的开始，但任何宏伟的计划，都源于坚实的第一步。她的第一步，是和我一起迈出的。", "10个单词。我注意到她对‘erroneous’这个词的拼写很犹豫，但第一次就记住了‘appreciate’。呵，真有趣。"] },
-    wordMaster100: { name: "渐入佳境", desc: "征服100个单词。", unlocked: false, journalEntries: ["100个单词了。她的进步速度比我预估的要快。赫奇帕奇的坚韧，用在正确的地方，效率也不低。", "她已经掌握了100个单词。我开始有点期待，当她征服所有单词的那一天，会是什么样的光景。"] },
-    wordMasterAll: { name: "世界征服者", desc: "征服所有单词。", unlocked: false, journalEntries: ["结束了。所有的单词。我从未怀疑过她能做到，但亲眼见证这一刻，我还是……感到了一丝无法言说的骄傲。我们的契约完成了，但我们的故事，才刚刚开始。"] },
-    perfectStreak10: { name: "逻辑之光", desc: "连续答对10次。", unlocked: false, reward: { points: 50 }, journalEntries: ["连续10次正确。她的思维开始变得清晰、有条理。很好。", "她的连对达到了10次。专注的样子，让她看起来……和平时不太一样，多了一份锋芒。"] },
-    perfectStreak50: { name: "智慧化身", desc: "连续答对50次。", unlocked: false, reward: { points: 200, dialogue: "连续50次正确……你的大脑就像一台精密的仪器。我很满意。"}, journalEntries: ["连续50次。这种程度的专注力，即使在拉文克劳也不多见。我开始好奇，她的极限在哪里。", "50次连对，她的表现无懈可击。我必须承认，此刻的她，闪耀着智慧的光芒，这非常……吸引我。"] },
-    richAF: { name: "小小投资家", desc: "累计获得1000专注点。", unlocked: false, journalEntries: ["她的专注点累积到了1000。看来我的指导卓有成效。这份‘资产’，将是我们未来计划的基石。", "1000点。她似乎对累积这些数字很有热情，像一只努力囤积过冬坚果的小獾。很……可爱。"] },
-    superRich: { name: "对角巷VIP", desc: "累计获得5000专注点。", unlocked: false, reward: { affection: 50 }, journalEntries: ["5000点。她积累的‘财富’已经相当可观了。希望她能学会如何明智地使用它们，而不是全都换成糖果。"] },
-    shopaholic: { name: "慷慨的赞助人", desc: "购买10件不同的礼物。", unlocked: false, journalEntries: ["她已经送了我10件不同的东西了。她似乎很喜欢用这种方式来表达……关心。我得承认，我并不讨厌。", "这是第10件礼物了。她总是在用这些小东西试探我的底线，或者说，想看看我不同反应的样子。真是个狡猾的小獾。"] },
-    collector: { name: "我的收藏家", desc: "购买所有【奇珍异宝】分类下的非消耗品。", unlocked: false, reward: { dialogue: "你把我喜欢的东西都搜集来了……是想把我的世界也一并收藏吗？" }, journalEntries: ["她把所有我感兴趣的奇珍异宝都收集来了。看着这些东西，我感觉她不是在收藏物品，而是在一点点地……填满我的世界。"] },
-    knockturnRegular: { name: "翻倒巷常客", desc: "购买5件翻倒巷的商品。", unlocked: false, reward: { dialogue: "你对禁忌的知识似乎很有兴趣。很好，求知欲不该有边界。" }, journalEntries: ["她对翻倒巷的东西表现出了超乎寻常的兴趣。这份对危险的好奇心让我有些担忧，但也……有些着迷。"] },
-    trueLove: { name: "心意相通", desc: "送出【手写的情书】。", unlocked: false, journalEntries: ["今天，我收到了一封……情书。她的字迹还是一如既往的难看，但那些笨拙的词句，却比任何精妙的咒语都更有力量。"] },
-    soulmate: { name: "灵魂伴侣", desc: "关系达到【灵魂伴侣】。", unlocked: false, reward: { unlock_scene: 'dormitory' }, journalEntries: ["【灵魂伴侣】。字典上说，这是指精神上高度契合的两个人。我以前不信这些，但现在，看着她，我开始觉得，或许有些词语的存在，本身就是一种证明。"] }
+    wordMaster10: { 
+        name: "初窥门径", 
+        desc: "累计掌握10个单词。", 
+        unlocked: false, 
+        journalEntries: [
+            "她终于征服了最初的10个单词。这是一个微不足道的开始，就像雏鸟第一次试探翅膀。但我看着她专注的侧脸，看着她为了跟上我的步伐而努力的样子，我不得不承认，这种笨拙的努力极大地取悦了我。任何宏伟的真理大厦，都是从这第一块砖石开始堆砌的。继续吧，我的女孩，我会看着你。"
+        ] 
+    },
+    wordMaster100: { 
+        name: "渐入佳境", 
+        desc: "累计掌握100个单词。", 
+        unlocked: false, 
+        journalEntries: [
+            "100个单词。她的词汇量在增长，这很好。语言是思维的边界，随着她掌握的词汇越来越多，我们能探讨的话题也将不再局限于那些无聊的日常。我开始期待有一天，她能用最精准、最优雅的词汇，在拉文克劳的公共休息室里与我辩论哲学，或者...描述她对我的爱意。"
+        ] 
+    },
+    wordMasterAll: { 
+        name: "世界征服者", 
+        desc: "征服词书中的所有单词。", 
+        unlocked: false, 
+        journalEntries: [
+            "结束了？不，这是新的开始。她掌握了所有的单词，完成了这项看似枯燥的任务。我从未怀疑过她能做到，但亲眼见证这一刻，我感到一种难以言喻的骄傲和失落。骄傲于她的聪慧，失落于这段辅导时光的结束。但这没关系，我们的契约是终生的，接下来，我会教她更深奥的东西——关于生活，关于我。"
+        ] 
+    },
+    perfectStreak10: { 
+        name: "逻辑之光", 
+        desc: "连续答对10次，无失误。", 
+        unlocked: false, 
+        reward: { points: 50 }, 
+        journalEntries: [
+            "连续10次正确。她的思维开始变得清晰、有条理，不再像以前那样跳跃无序。这种连贯性是智慧的体现。看着她连续击破难题的样子，眼神里闪烁着自信的光芒，我竟觉得有些移不开眼。保持这种锐利，[PLAYER_NAME]，这才是配得上站在我身边的人。"
+        ] 
+    },
+    perfectStreak50: { 
+        name: "智慧化身", 
+        desc: "连续答对50次，无失误。", 
+        unlocked: false, 
+        reward: { points: 200, dialogue: "连续50次正确……你的大脑就像一台精密的仪器。我很满意。" }, 
+        journalEntries: [
+            "连续50次。这简直是拉文克劳级别的专注力。在这个充满干扰的世界里，她能为了一个目标如此心无旁骛，这种精神力量令人着迷。我甚至开始嫉妒那些单词了，因为它们占据了她全部的注意力。不过，既然这是为了变得更优秀，我允许这份暂时的忽略。做得好，我的天才。"
+        ] 
+    },
+    richAF: { 
+        name: "小小投资家", 
+        desc: "累计获得1000专注点。", 
+        unlocked: false, 
+        journalEntries: [
+            "她的专注点累积到了1000。看来我的指导卓有成效。她像个精明的小松鼠一样囤积着这些点数。这份‘资产’将是我们未来计划的基石。在这个魔法世界里，资源和力量同样重要。看着她看着点数傻笑的样子，我突然觉得，也许我也该去古灵阁查查我的金库，为我们的将来做点准备了。"
+        ] 
+    },
+    superRich: { 
+        name: "对角巷VIP", 
+        desc: "累计获得5000专注点。", 
+        unlocked: false, 
+        reward: { affection: 50 }, 
+        journalEntries: [
+            "5000点。她积累的‘财富’已经相当可观了。这不仅是数字，更是她时间和精力的结晶。她拥有了选择权，可以买下对角巷里大部分她想要的东西。但我希望她明白，有些东西是无价的，比如我对她的忠诚，那是多少专注点都买不到的——虽然，我不介意她把这些点数都花在我身上。"
+        ] 
+    },
+    shopaholic: { 
+        name: "慷慨的赞助人", 
+        desc: "购买10件不同的礼物。", 
+        unlocked: false, 
+        journalEntries: [
+            "她已经送了我10件不同的东西了。从糖果到书籍，从恶作剧道具到稀有材料。她似乎很喜欢用这种方式来试探我的喜好，或者单纯是为了看我收到礼物时的反应。真是个狡猾的小东西。但我必须承认，被她这样从生活的方方面面‘入侵’和‘填满’，这种感觉……该死的不错。"
+        ] 
+    },
+    collector: { 
+        name: "我的收藏家", 
+        desc: "购买所有【奇珍异宝】分类下的非消耗品。", 
+        unlocked: false, 
+        reward: { dialogue: "你把我喜欢的东西都搜集来了……是想把我的世界也一并收藏吗？" }, 
+        journalEntries: [
+            "她把所有我感兴趣的奇珍异宝都收集来了。星象图、月痴兽、冥想盆……看着这些堆满桌子的东西，我意识到，她不是在收藏物品，而是在一点点地拼凑和还原我的精神世界。她比任何人都懂我，比任何人都渴望靠近我的灵魂。这份沉重的爱意，我全盘接收了。"
+        ] 
+    },
+    knockturnRegular: { 
+        name: "翻倒巷常客", 
+        desc: "购买5件翻倒巷的商品。", 
+        unlocked: false, 
+        reward: { dialogue: "你对禁忌的知识似乎很有兴趣。很好，求知欲不该有边界。" }, 
+        journalEntries: [
+            "她对翻倒巷那些危险的小玩意儿表现出了超乎寻常的兴趣。诅咒项链、黑暗粉、吐真剂……这份对禁忌和危险的好奇心让我有些担忧，但也让我深深着迷。她不是温室里的花朵，她有和我一样的、探索黑暗面的潜质。我们果然是天生一对的共犯。"
+        ] 
+    },
+    trueLove: { 
+        name: "心意相通", 
+        desc: "送出【手写的情书】。", 
+        unlocked: false, 
+        journalEntries: [
+            "今天，我收到了一封……情书。在这个充斥着速效魔法和吼叫信的时代，她选择用最原始、最笨拙的方式——手写信。她的字迹还是一如既往的难看，有的地方甚至还有墨渍，但那些直白而热烈的词句，却比任何精妙的咒语都更有力量，直击我的心脏。我把它锁进了柜子最深处，那是我的私有财产。"
+        ] 
+    },
+    soulmate: { 
+        name: "灵魂伴侣", 
+        desc: "关系达到【灵魂伴侣】等级。", 
+        unlocked: false, 
+        reward: { unlock_scene: 'dormitory' }, 
+        journalEntries: [
+            "【灵魂伴侣】。字典上说，这是指精神上高度契合的两个人。我以前不信这些浪漫主义的鬼话，认为是激素在作祟。但现在，看着她，感受着我们之间那种无需多言的默契，我开始觉得，或许有些词语的存在，本身就是一种证明。我们互为半身，缺一不可。这就是终极的逻辑闭环。"
+        ] 
+    }
 };
+
 
 const el = {};
 let state;
@@ -2134,8 +2286,49 @@ const pomoTypes = {
 function getDefaultState() { return { words: initialWordsData.map(w => ({ id: w.id, word: w.word, phonetic: w.phonetic, meaning: w.meaning, etymology: w.etymology, hint: w.hint, noahWhisper: w.noahWhisper, dueDate: 0, interval: 0, easeFactor: 2.5, isNew: true, incorrect: 0 })), currentWord: null, mode: 'mcq', reviewMode: false, reviewQueue: [], reviewStep: '', streak: 0, sessionMistakes: 0, isWaiting: false, idleTimer: null, eventTimer: null, stateTimer: null, weatherTimer: null, focusPoints: 0, affection: 0, level: 0, lastSeen: Date.now(), purchasedItems: [], usableItems: {}, unlockedFeatures: {}, activeEffects: {}, unlockedDialogues: {}, noahState: { mood: 75, focus: 100, jealousy: 0 }, gameStats: { totalPoints: 0, consecutiveCorrect: 0, totalGifts: 0, wordsSinceBreak: 0, recentMajorEvent: null }, weather: {current: '晴朗', sceneName: '霍格沃茨图书馆'}, currentScene: 'library', unlockedScenes: ['library'], eventLog: [], achievements: JSON.parse(JSON.stringify(achievements)), specialDay: null, weeklyStats: { correct: 0, incorrect: 0, gifts: [], events: [], lastReset: Date.now() }, profile: { name: null, house: null },currentBook: 'cet4', pomoLog: [], pomoDailyReviewDone: false }; }
 
 function saveState() { try { state.lastSeen = Date.now(); const stateToSave = { ...state, idleTimer: null, eventTimer: null, stateTimer: null, weatherTimer: null, currentWord: null }; localStorage.setItem(SAVE_KEY, JSON.stringify(stateToSave)); } catch (e) { console.error("无法保存契约。", e); } }
-function loadState() { const savedState = localStorage.getItem(SAVE_KEY); if (savedState) { try { const loaded = JSON.parse(savedState); state = { ...getDefaultState(), ...loaded };
- state.noahState = { ...getDefaultState().noahState, ...loaded.noahState }; state.gameStats = { ...getDefaultState().gameStats, ...loaded.gameStats }; state.usableItems = { ...getDefaultState().usableItems, ...loaded.usableItems }; state.unlockedFeatures = { ...getDefaultState().unlockedFeatures, ...loaded.unlockedFeatures }; state.achievements = { ...getDefaultState().achievements, ...loaded.achievements }; state.weather = { ...getDefaultState().weather, ...loaded.weather }; state.specialDay = loaded.specialDay || null; state.weeklyStats = { ...getDefaultState().weeklyStats, ...loaded.weeklyStats }; state.profile = { ...getDefaultState().profile, ...loaded.profile }; state.pomoLog = loaded.pomoLog || []; state.pomoDailyReviewDone = loaded.pomoDailyReviewDone || false; if (!Array.isArray(state.words) || state.words.length !== initialWordsData.length) { console.warn("词库结构已更新，重置单词进度。"); state.words = getDefaultState().words; } } catch (e) { console.error("加载契约失败，将重新开始。", e); state = getDefaultState(); } } else { state = getDefaultState(); } }
+// --- 修改 1：升级存档逻辑，初始化单词的熟练度阶段 ---
+function loadState() {
+    const savedState = localStorage.getItem(SAVE_KEY);
+    if (savedState) {
+        try {
+            const loaded = JSON.parse(savedState);
+            state = { ...getDefaultState(), ...loaded };
+            
+            // 深度合并各个子对象，防止报错
+            state.noahState = { ...getDefaultState().noahState, ...loaded.noahState };
+            state.gameStats = { ...getDefaultState().gameStats, ...loaded.gameStats };
+            state.usableItems = { ...getDefaultState().usableItems, ...loaded.usableItems };
+            state.unlockedFeatures = { ...getDefaultState().unlockedFeatures, ...loaded.unlockedFeatures };
+            state.achievements = { ...getDefaultState().achievements, ...loaded.achievements };
+            state.weather = { ...getDefaultState().weather, ...loaded.weather };
+            state.specialDay = loaded.specialDay || null;
+            state.weeklyStats = { ...getDefaultState().weeklyStats, ...loaded.weeklyStats };
+            state.profile = { ...getDefaultState().profile, ...loaded.profile };
+            state.pomoLog = loaded.pomoLog || [];
+            state.dailyTask = loaded.dailyTask || null;
+
+            // --- 数据迁移关键代码 ---
+            // 遍历所有单词，如果发现没有 stage 属性，根据旧的 isNew 属性进行初始化
+            state.words.forEach(w => {
+                if (typeof w.stage === 'undefined') {
+                    // 如果以前是新词，设为阶段0；如果是旧词，直接设为阶段3（已掌握）
+                    w.stage = w.isNew ? 0 : 3; 
+                }
+                // 清理掉可能残留的临时复习标记
+                w.inReviewPhase = false; 
+            });
+
+        } catch (e) {
+            console.error("加载契约失败，将重新开始。", e);
+            state = getDefaultState();
+        }
+    } else {
+        state = getDefaultState();
+        // 初始化新游戏的单词阶段
+        state.words.forEach(w => w.stage = 0);
+    }
+}
+
 // --- 新增：显示浮动文字特效 ---
 function showFloatingText(text, color, x, y) {
     const el = document.createElement('div');
@@ -2172,7 +2365,8 @@ function init() {
             <div class="environment-status">场景: <span id="current-scene"></span> | 天气: <span id="current-weather"></span></div>
             <div id="relationship-status">当前关系: <span id="relationship-level"></span><div class="progress-bar"><div id="relationship-progress" class="progress-bar-inner"></div></div><div class="stat-bar-label">心情: <span id="mood-value"></span></div><div class="progress-bar"><div id="mood-progress" class="progress-bar-inner"></div></div><div class="stat-bar-label">专注: <span id="focus-value"></span></div><div class="progress-bar"><div id="focus-progress" class="progress-bar-inner"></div></div></div>
             <div class="dialogue-box"><p id="dialogue-text"></p><p id="streak-counter"></p></div>
-                       <!-- --- 修改开始：将数据包在一行 --- -->             <div class="stats">                 <div class="stats-info-row">                     <div>专注点: <span id="focus-points">0</span></div>                     <p style="margin:0;">已掌握: <span id="mastered-count">0</span> / <span id="total-count">0</span></p>                 </div>                 <!-- 下面是按钮区域，保持原样连接在后面 -->                 <div id="action-buttons-container" class="action-buttons"><button id="shop-btn" class="action-btn">对角巷</button><button id="review-btn" class="action-btn">错题回顾</button><button id="scene-btn" class="action-btn" disabled>场景切换</button><button id="achievement-btn" class="action-btn">秘密成就</button><button id="log-btn" class="action-btn">诺亚的日记</button><button id="reset-btn" class="action-btn">重置契约</button><button id="book-btn" class="action-btn">切换词书</button> <button id="export-btn" class="action-btn">导出存档</button>  <button id="import-btn" class="action-btn">导入存档</button>  <input type="file" id="import-file-input" style="display: none;" accept=".json"></div>             </div>             <!-- --- 修改结束 --- -->
+                       <!-- --- 修改开始：将数据包在一行 --- -->             <div class="stats">                 <div class="stats-info-row">                     <div>专注点: <span id="focus-points">0</span></div>                     <p style="margin:0;">已掌握: <span id="mastered-count">0</span> / <span id="total-count">0</span></p>                 </div>                 <!-- 下面是按钮区域，保持原样连接在后面 -->                 <div id="action-buttons-container" class="action-buttons"><button id="shop-btn" class="action-btn">对角巷</button><button id="review-btn" class="action-btn">错题回顾</button><button id="scene-btn" class="action-btn" disabled>场景切换</button><button id="achievement-btn" class="action-btn">秘密成就</button><button id="log-btn" class="action-btn">诺亚的日记</button><button id="task-btn" class="action-btn">每日打卡</button>
+<button id="reset-btn" class="action-btn">重置契约</button><button id="book-btn" class="action-btn">切换词书</button> <button id="export-btn" class="action-btn">导出存档</button>  <button id="import-btn" class="action-btn">导入存档</button>  <input type="file" id="import-file-input" style="display: none;" accept=".json"></div>             </div>             <!-- --- 修改结束 --- -->
         </div>
         <div class="game-container">
             <button id="mode-switch-btn">切换模式</button>
@@ -2290,6 +2484,8 @@ el.bookBtn = document.getElementById('book-btn');
     el.sceneBtn.addEventListener('click', openSceneSelector);
     el.achievementBtn.addEventListener('click', openAchievements);
     el.logBtn.addEventListener('click', openEventLog);
+document.getElementById('task-btn').addEventListener('click', openTaskModal);
+
     el.bookBtn.addEventListener('click', openBookSelector);
 el.resetBtn.addEventListener('click', resetGame);
     document.getElementById('export-btn').addEventListener('click', exportSaveData);
@@ -2323,6 +2519,7 @@ el.resetBtn.addEventListener('click', resetGame);
 
 function runGame() {
     applyLoadedState();
+initDailyTaskState(); 
     state.isWaiting = false; // <--- 【在这里加上这一行！】强制解除等待状态
     checkWeeklySummary();
     checkDailyPomoReview();
@@ -2665,100 +2862,202 @@ function applyLoadedState() {
 function welcomeBackMessage() { const timeDiff = Date.now() - state.lastSeen; const reviewCount = getDueWords().length; let msg = ""; const playerName = state.profile.name; if (timeDiff < MINUTE * 5) { const now = new Date(); const hours = now.getHours(); if (hours >= 5 && hours < 12) msg = noah.dialogue.timeBased.morning; else if (hours >= 12 && hours < 18) msg = noah.dialogue.timeBased.afternoon; else if (hours >= 18 && hours < 22) msg = noah.dialogue.timeBased.evening; else msg = noah.dialogue.timeBased.late_night; } else { const hoursGone = Math.round(timeDiff / HOUR); if (reviewCount > 0) { if (hoursGone > 24) { msg = `${playerName}，你总算回来了。你不在的这${Math.round(hoursGone/24)}天里，有 ${reviewCount} 个单词的记忆已经变得模糊。我们得抓紧了。`; } else { msg = `${playerName}，你回来了。你不在的这 ${hoursGone} 个小时里，我标记了 ${reviewCount} 个你可能已经遗忘的单词。准备好了吗？`; } } else { msg = `欢迎回来，${playerName}。看来你的记忆力还不错，目前没有需要紧急复习的单词。`; } } showDialogue(null, msg); }
 function getDueWords() { const now = Date.now(); return state.words.filter(w => !w.isNew && w.dueDate <= now); }
 function getNewWords() { return state.words.filter(w => w.isNew); }
+
 function nextWord(forceSkip = false) {
     if (state.isWaiting && !forceSkip) return;
     if (state.reviewMode) { nextReviewWord(); return; }
+    
     state.isWaiting = true;
-    el.feedbackContainer.innerHTML = ''; el.noahThought.innerHTML = '';
+    el.feedbackContainer.innerHTML = ''; 
+    el.noahThought.innerHTML = '';
+    
     if (state.gameStats.wordsSinceBreak >= 20) { showBreakButton(); return; }
-    let pool = getDueWords();
-    if (pool.length === 0) { pool = getNewWords(); if (pool.length === 0) { endSession(); return; } el.noahThought.textContent = "（这是一个全新的挑战。）";
-    } else { el.noahThought.textContent = `（我感觉${state.profile.name}快忘了这个...）`; if (state.activeEffects.memory_flashback_chance > 0 && Math.random() < state.activeEffects.memory_flashback_chance) { showDialogue(null, "等等...这个词，我们是不是错过一次？记忆球变红了。"); } }
-    pool.sort((a, b) => a.dueDate - b.dueDate); state.currentWord = pool[0];
-    if(state.unlockedFeatures.thought_sharing && state.currentWord.noahWhisper && Math.random() < 0.2) {
-        const whisperSpan = document.createElement('span'); whisperSpan.className = 'noah-whisper'; whisperSpan.textContent = state.currentWord.noahWhisper; el.noahThought.appendChild(whisperSpan);
+
+    let activeReviewWord = state.words.find(w => w.inReviewPhase === true);
+
+    if (activeReviewWord) {
+        state.currentWord = activeReviewWord;
+        state.mode = 'spell'; 
+        el.noahThought.textContent = "（复习验证：刚刚选对了，现在拼出来给我看。）";
+    } else {
+        let reviewPool = getDueWords().filter(w => w.stage >= 3); 
+        
+        // --- 核心修改：单词彻底乱序逻辑 ---
+        // 我们不再永远取数组前20个。
+        // 如果是新游戏（没有 lastShown），我们先把整个池子打乱，防止每次都从第一个单词开始。
+        if (state.words[0].lastShown === undefined) {
+             state.words.sort(() => Math.random() - 0.5);
+             // 给它们标记一下已初始化，防止每次都乱序
+             state.words.forEach(w => w.lastShown = 0);
+        }
+
+        let allUnfinishedWords = state.words.filter(w => w.stage < 3);
+        let currentGroup = allUnfinishedWords.slice(0, 20);
+
+        const forceReview = checkNoahSpotCheck();
+        let targetPool; 
+
+        if (forceReview) {
+            if (reviewPool.length === 0) {
+                 const allLearned = state.words.filter(w => w.stage >= 3);
+                 if (allLearned.length > 0) reviewPool = [getRandomItem(allLearned)];
+            }
+            targetPool = reviewPool;
+            el.noahThought.textContent = "（突击检查！诺亚正盯着你看...）";
+        } else if (reviewPool.length > 0) {
+            targetPool = reviewPool;
+            el.noahThought.textContent = `（我感觉${state.profile.name}快忘了这个...）`;
+            if (state.activeEffects.memory_flashback_chance > 0 && Math.random() < state.activeEffects.memory_flashback_chance) { 
+                showDialogue(null, "等等...这个词，我们是不是错过一次？记忆球变红了。"); 
+            }
+        } else {
+            targetPool = currentGroup; 
+            if (targetPool.length === 0) { endSession(); return; } 
+        }
+
+        // --- 核心修改：随机抽取逻辑 ---
+        // 不再按顺序取第一个，而是从目标池中随机取一个“不是刚刚才出现过”的词
+        // 过滤掉最近 30秒内出现过的词（避免同一个词连续出现）
+        const now = Date.now();
+        const validCandidates = targetPool.filter(w => (now - (w.lastShown || 0)) > 30000);
+        
+        // 如果所有词都刚出现过，就还是用整个池子
+        const finalPool = validCandidates.length > 0 ? validCandidates : targetPool;
+        
+        // 随机取一个！
+        const nextWord = getRandomItem(finalPool);
+        
+        if (nextWord.stage === 0) el.noahThought.textContent = "（这是一个全新的挑战。）";
+        else if (nextWord.stage === 1) el.noahThought.textContent = "（趁热打铁，再认一次。）";
+        else if (nextWord.stage === 2) el.noahThought.textContent = "（最后一步：拼写它，证明你掌握了。）";
+
+        state.currentWord = nextWord;
+
+        if (state.currentWord.stage < 2) {
+            state.mode = 'mcq'; 
+        } else if (state.currentWord.stage === 2) {
+            state.mode = 'spell';
+        } else {
+            state.mode = 'mcq';
+        }
     }
-    state.mode = state.currentWord.isNew ? 'mcq' : 'spell';
+
+    if(state.unlockedFeatures.thought_sharing && state.currentWord.noahWhisper && Math.random() < 0.2) {
+        const whisperSpan = document.createElement('span'); 
+        whisperSpan.className = 'noah-whisper'; 
+        whisperSpan.textContent = state.currentWord.noahWhisper; 
+        el.noahThought.appendChild(whisperSpan);
+    }
+    
     if(forceSkip) { processAnswer(true, true); return; }
+    
     state.mode === 'mcq' ? displayMCQ() : displaySpell();
-    state.isWaiting = false; saveState();
+    state.isWaiting = false; 
+    saveState();
 }
-// --- 核心判题逻辑修改版 ---
+
+
+
+// --- 修改 3：核心逻辑，实现“两选一拼”和“复习双重验证” ---
 function processAnswer(isCorrect, isSkip = false) {
     const word = state.currentWord;
     const now = Date.now();
+    word.lastShown = now; 
+    // 记录是否是新词流程
+    const wasLearning = word.stage < 3; 
 
-    // --- 逻辑 1: 自动校正羽毛笔 (Auto-Correct Quill) ---
-    // 如果答错了，不是跳过，且拥有校正几率
-    if (!isSkip && !isCorrect && state.activeEffects.auto_correct_chance > 0) {
-        // 随机判定是否触发
-        if (Math.random() < state.activeEffects.auto_correct_chance) {
-            isCorrect = true; // 强行改成正确！
-            // 特效反馈
-            showDialogue(null, "你的羽毛笔突然抖动了一下，把错误的字母涂改成了正确的。……下不为例。");
-            showFloatingText("自动校正触发!", "#89D9A2");
+    // --- 道具逻辑 (保持不变) ---
+    if (!isSkip && !isCorrect) {
+        if (state.activeEffects.auto_correct_chance > 0 && Math.random() < state.activeEffects.auto_correct_chance) {
+            isCorrect = true; showDialogue(null, "羽毛笔自动修正了错误...下不为例。"); showFloatingText("自动校正!", "#89D9A2");
+        } else if (state.activeEffects.auto_complete_chance > 0 && Math.random() < state.activeEffects.auto_complete_chance) {
+            el.spellInput.value = state.currentWord.word; isCorrect = true; showDialogue(null, "羽毛笔帮你写完了。"); showFloatingText("自动书写!", "#F2B3C4");
         }
     }
 
-    // --- 逻辑 2: 自动书写羽毛笔 (Auto-Writing Quill) ---
-    // 如果还是错的（没被校正），检查是否有自动书写几率
-    if (!isSkip && !isCorrect && state.activeEffects.auto_complete_chance > 0) {
-        if (Math.random() < state.activeEffects.auto_complete_chance) {
-            el.spellInput.value = state.currentWord.word; // 帮你在输入框填上对的词
-            isCorrect = true; // 强行改成正确！
-            showDialogue(null, "羽毛笔自己动了起来，帮你写完了这个词。它似乎比你要聪明一点？");
-            showFloatingText("自动书写触发!", "#F2B3C4");
-        }
-    }
-
-    // --- 逻辑 3: 处理正确答案 ---
     if (isCorrect) {
+        // --- 答对逻辑 ---
+        
         state.gameStats.consecutiveCorrect++; 
         state.gameStats.wordsSinceBreak++;
         state.weeklyStats.correct++;
+        // 【修改点：移除这里的 updateTaskProgress，移到底部】
 
-        // 计算得分：如果是跳过得0分，否则基础分3分 + 连对奖励
         let pointsEarned = isSkip ? 0 : 3 + Math.floor(state.streak / 2);
+        if (state.activeEffects.double_points_duration > 0) { pointsEarned *= 2; state.activeEffects.double_points_duration--; }
 
-        // --- 逻辑 4: 福灵剂 (Double Points) ---
-        if (state.activeEffects.double_points_duration > 0) { 
-            pointsEarned *= 2; // 分数翻倍
-            state.activeEffects.double_points_duration--; // 消耗一次次数
-            if(state.activeEffects.double_points_duration <= 0) delete state.activeEffects.double_points_duration;
+        // --- 核心：阶段流转逻辑 ---
+        let feedbackMsg = "";
+        let isSessionDone = false; 
+
+        if (word.stage < 3) {
+            // [新词学习阶段]
+            word.stage++; // 提升阶段
+            
+            if (word.stage === 1) {
+                // 0 -> 1 (完成第一次选择)
+                // 【修改点：使用随机语录】
+                feedbackMsg = getRandomItem(noah.dialogue.learning_stage);
+                word.interval = 1 * MINUTE; 
+                word.dueDate = now + word.interval;
+                isSessionDone = true; 
+            } else if (word.stage === 2) {
+                // 1 -> 2 (完成第二次选择)
+                feedbackMsg = "记得不错。下一步是拼写验证。";
+                word.interval = 1 * MINUTE; 
+                word.dueDate = now + word.interval;
+                isSessionDone = true;
+            } else if (word.stage === 3) {
+                // 2 -> 3 (完成拼写，正式掌握！)
+                // 【修改点：使用随机语录】
+                feedbackMsg = getRandomItem(noah.dialogue.mastered);
+                word.isNew = false; 
+                word.interval = 4 * HOUR; 
+                word.dueDate = now + word.interval;
+                word.easeFactor = 2.5;
+                isSessionDone = true;
+                showFloatingText("新词掌握!", "#F2B3C4");
+                
+                // 【修改点：只有在这里，每日任务的新词进度才+1】
+                if (!isSkip) updateTaskProgress(true); 
+            }
+        } else {
+            // [旧词复习阶段] (Stage >= 3)
+            if (state.mode === 'mcq') {
+                word.inReviewPhase = true; 
+                feedbackMsg = "选择正确。现在，拼出来。";
+                isSessionDone = true; 
+            } else {
+                word.inReviewPhase = false; 
+                // 【修改点：使用随机语录】
+                feedbackMsg = getRandomItem(noah.dialogue.mastered);
+                
+                word.interval = Math.min(word.interval * word.easeFactor, 180 * DAY);
+                word.dueDate = now + word.interval;
+                word.easeFactor = Math.min(3.0, word.easeFactor + 0.1);
+                isSessionDone = true;
+                
+                // 【修改点：每日任务复习进度+1】
+                if (!isSkip) updateTaskProgress(false); 
+            }
         }
 
-        // --- 逻辑 5: 速效逃课糖副作用 ---
-        if (isSkip) { 
-            changeNoahState({mood: -2, focus: -2}); 
-            logEvent('item_used', {itemName: '速效逃课糖/诱饵炸弹'}); 
-        }
-
-        // 记忆曲线算法 (保持原样)
-        if (word.isNew) { word.isNew = false; word.interval = 4 * HOUR; } 
-        else { word.interval = Math.min(word.interval * word.easeFactor, 180 * DAY); }
-        word.dueDate = now + word.interval; 
-        word.easeFactor = Math.min(3.0, word.easeFactor + 0.1);
-
-        // 处理对话反馈
-        let dialogueType = 'correct';
-        if (state.activeEffects.silly_feedback_duration > 0) { 
-            dialogueType = 'silly'; 
-            state.activeEffects.silly_feedback_duration--; 
-        }
-
-        // 加分与显示
+        // UI 更新
         state.focusPoints += pointsEarned;         
         const focusRect = document.getElementById('focus-points').getBoundingClientRect();
         showFloatingText(`+${pointsEarned}`, '#FFD54F', focusRect.left, focusRect.top - 20);
-        
         state.gameStats.totalPoints += pointsEarned; 
         state.streak++; 
         state.sessionMistakes = Math.max(0, state.sessionMistakes - 0.5);
         
         if (!isSkip) changeNoahState({mood: 1}, false);
-        if (dialogueType && !isSkip) showDialogue(dialogueType);
         
-        // 词源学彩蛋
+        // 显示反馈
+        if (!isSkip) {
+            if (state.activeEffects.silly_feedback_duration > 0) showDialogue('silly');
+            else showDialogue(null, `(${feedbackMsg}) ` + getRandomItem(noah.dialogue.correct));
+        }
+
         if (!isSkip && state.streak === 7 && word.etymology && Math.random() < 0.5) { 
             showEtymologyCorner(); 
         } else { 
@@ -2766,31 +3065,20 @@ function processAnswer(isCorrect, isSkip = false) {
         }
 
     } else {
-        // --- 逻辑 6: 处理错误答案 ---
-        
-        // 蛇怪鳞片护盾
+        // --- 答错逻辑 ---
         if(state.usableItems.fatal_shield > 0 && state.streak <= -5) { 
-            state.usableItems.fatal_shield--; 
-            logEvent('item_used', {itemName: '石化的蛇怪鳞片'}); 
-            showDialogue(null, "你身上的蛇怪鳞片发烫碎裂了，它为你抵挡了一次严重的失误惩罚。"); 
-            state.streak = 0; 
-            showNextButton(); 
-            return; 
+            state.usableItems.fatal_shield--; showDialogue(null, "蛇怪鳞片碎裂了，挡住了这次失误。"); state.streak = 0; showNextButton(); return; 
         }
-
-        // 安神水护盾 (Streak Shield)
         if (state.activeEffects.streak_shield) { 
-            delete state.activeEffects.streak_shield; 
-            logEvent('effect_triggered', {effectName: '安神水'}); 
-            showEvent("安神水生效", `你的失误被安神水的效果抵消了。连对未中断。呼...深呼吸。`); 
-            showNextButton(); 
-            return; 
+            delete state.activeEffects.streak_shield; showEvent("安神水生效", `连对未中断。`); showNextButton(); return; 
         }
 
-        // 曼德拉草惩罚
-        if (state.activeEffects.mandrake_cry_chance > 0 && Math.random() < state.activeEffects.mandrake_cry_chance) { 
-            changeNoahState({focus: -5}, false); 
-            showDialogue(null, "（尖叫声）……那棵该死的曼德拉草在哭！它在嘲笑你的拼写！"); 
+        if (word.stage < 3) {
+            word.stage = 0; // 新词答错，重头开始
+        } else {
+            word.stage = 1; // 复习词答错，打回重学
+            word.inReviewPhase = false; 
+            word.isNew = true; 
         }
 
         state.gameStats.consecutiveCorrect = 0; 
@@ -2802,29 +3090,20 @@ function processAnswer(isCorrect, isSkip = false) {
         
         changeNoahState({mood: -3}, false);
         
-        // 错题惩罚逻辑
         word.interval = 5 * MINUTE; 
         word.dueDate = now + word.interval; 
         word.easeFactor = Math.max(1.3, word.easeFactor - 0.2);
         
-        // 诺亚的反应
         if (state.activeEffects.reduce_scolding_duration > 0) { 
-            showDialogue(null, "……这确实是个错误。但吃了你的糖/用了你的药水，我没力气骂你了。"); 
-            state.activeEffects.reduce_scolding_duration--;
+            showDialogue(null, "……这确实是个错误。算了，这次不骂你。"); state.activeEffects.reduce_scolding_duration--;
         } else if(state.noahState.mood < 30) {
             showDialogue(null, `够了。我没心情纠正你的愚蠢。`); 
         } else { 
             showDialogue('incorrect'); 
         }
         
-        // 延迟显示提示
         setTimeout(() => { 
-            // 检查才智药水 (Free Hint)
-            if (state.activeEffects.free_hint > 0) { 
-                showHint(true); 
-            } else { 
-                showHint(state.noahState.focus < 40); 
-            } 
+             state.activeEffects.free_hint > 0 ? showHint(true) : showHint(state.noahState.focus < 40); 
         }, 800);
     }
     
@@ -2835,6 +3114,8 @@ function processAnswer(isCorrect, isSkip = false) {
     updateReviewButton(); 
     saveState();
 }
+
+
 
 function updateMasteredCount() { const masteredCount = state.words.filter(w => w.interval >= 30 * DAY).length; el.masteredCount.textContent = masteredCount; }
 function showEvent(title, text, closable = true) { el.modalTitle.textContent = title; el.modalBody.innerHTML = `<p>${text.replace(/\n/g, '<br>')}</p>`; el.modalChoices.innerHTML = ''; el.modalCloseBtn.style.display = closable ? 'block' : 'none'; el.modal.style.display = 'flex'; }
@@ -2901,14 +3182,20 @@ function logEvent(eventType, details) {
             break;
 
             
-        case 'achievement': 
+         case 'achievement': 
             const ach = achievements[details.id]; 
-            if (ach && ach.journalEntries) {
-                logText = formatLog(getRandomItem(ach.journalEntries));
+            // 核心修改：优先使用我们写好的长篇日志
+            if (ach && ach.journalEntries && ach.journalEntries.length > 0) {
+                // 随机取一条，保持新鲜感
+                const randomEntry = ach.journalEntries[Math.floor(Math.random() * ach.journalEntries.length)];
+                // 替换掉名字占位符
+                logText = randomEntry.replace(/\[PLAYER_NAME\]/g, state.profile.name); 
             } else {
-                logText = formatLog(`今天，[PLAYER_NAME]解锁了一个新的成就：【${details.name}】。看着她一步步成长，这种感觉很奇妙。仿佛我亲手浇灌的玫瑰终于在贫瘠的土地上开出了花。`); 
+                // 如果万一没找到日志，用备用文本
+                logText = `今天，${state.profile.name}解锁了一个新的成就：【${details.name}】。看着她一步步成长，突破自我，这种感觉很奇妙。仿佛我亲手浇灌的玫瑰终于在贫瘠的土地上开出了花。`; 
             }
             break;
+
 
         case 'level_up': 
             logText = formatLog(`我们的关系，似乎又进了一步。现在是【${details.newLevelName}】。这种羁绊，比最复杂的魔咒还要牢固。我看着[PLAYER_NAME]的侧脸，突然觉得，如果为了她要与整个魔法界为敌，我也许连眉头都不会皱一下。`); 
@@ -4103,6 +4390,174 @@ function handleFileImport(event) {
     };
     reader.readAsText(file);
 }
+// --- 每日任务系统 V1.0 ---
+
+// 1. 初始化或读取每日任务数据
+function initDailyTaskState() {
+    const todayStr = new Date().toLocaleDateString();
+    
+    // 如果还没这个对象，或者日期不是今天，重置进度（但保留连签streak）
+    if (!state.dailyTask || state.dailyTask.date !== todayStr) {
+        // 检查昨天是否打卡，处理连签
+        let currentStreak = state.dailyTask ? (state.dailyTask.streak || 0) : 0;
+        const lastDate = state.dailyTask ? state.dailyTask.date : null;
+        
+        // 简单的日期计算：如果上次打卡不是昨天，连签归零
+        if (lastDate) {
+            const yesterday = new Date();
+            yesterday.setDate(yesterday.getDate() - 1);
+            if (lastDate !== yesterday.toLocaleDateString() && lastDate !== todayStr) {
+                currentStreak = 0; // 断签了
+                // 如果断签，诺亚会吐槽
+                setTimeout(() => showDialogue(null, "连胜断了？哼，看来你的毅力还需要加强。从头开始吧。"), 3000);
+            }
+        }
+
+        // 保留之前的设定目标，如果没有则默认
+        const targetNew = state.dailyTask ? (state.dailyTask.targetNew || 10) : 10;
+        const targetReview = state.dailyTask ? (state.dailyTask.targetReview || 20) : 20;
+
+        state.dailyTask = {
+            date: todayStr,
+            targetNew: targetNew,
+            targetReview: targetReview,
+            currentNew: 0,
+            currentReview: 0,
+            isCompleted: false,
+            streak: currentStreak,
+            lastSpotCheck: 0 // 上次抽查时间
+        };
+        saveState();
+    }
+}
+
+// 2. 打开任务面板
+function openTaskModal() {
+    initDailyTaskState(); // 确保数据是最新的
+    el.modalTitle.textContent = "每日学习契约";
+    
+    const task = state.dailyTask;
+    const isDone = task.isCompleted;
+    
+    let html = `
+        <div class="task-progress-container">
+            <div style="text-align:center; margin-bottom:15px;">
+                <h3>🔥 连续打卡: <span class="streak-badge">${task.streak} 天</span></h3>
+                <p style="font-size:0.8rem; color:#888;">${isDone ? "今日任务已完成！诺亚对你很满意。" : "完成任务可获得大量专注度与好感。"}</p>
+            </div>
+
+            <div class="task-row">
+                <span>掌握新词 (${task.currentNew}/${task.targetNew})</span>
+                <div class="task-bar-bg"><div class="task-bar-fill" style="width:${Math.min(100, (task.currentNew/task.targetNew)*100)}%"></div></div>
+            </div>
+
+            <div class="task-row">
+                <span>复习旧词 (${task.currentReview}/${task.targetReview})</span>
+                <div class="task-bar-bg"><div class="task-bar-fill" style="width:${Math.min(100, (task.currentReview/task.targetReview)*100)}%"></div></div>
+            </div>
+        </div>
+
+        <div style="margin-top:20px; border-top:1px solid #444; padding-top:10px;">
+            <h4 style="color:var(--accent-color); margin-bottom:10px;">调整目标</h4>
+            <div class="setup-field">
+                <label>每日新词目标:</label>
+                <input type="range" id="target-new-slider" min="5" max="50" step="5" value="${task.targetNew}">
+                <span id="target-new-val">${task.targetNew}</span>
+            </div>
+            <div class="setup-field">
+                <label>每日复习目标:</label>
+                <input type="range" id="target-review-slider" min="10" max="100" step="10" value="${task.targetReview}">
+                <span id="target-review-val">${task.targetReview}</span>
+            </div>
+        </div>
+    `;
+
+    el.modalBody.innerHTML = html;
+    el.modalChoices.innerHTML = ''; // 清空按钮
+
+    // 绑定滑块事件
+    setTimeout(() => {
+        document.getElementById('target-new-slider').oninput = function() {
+            document.getElementById('target-new-val').textContent = this.value;
+            state.dailyTask.targetNew = parseInt(this.value);
+            saveState();
+        };
+        document.getElementById('target-review-slider').oninput = function() {
+            document.getElementById('target-review-val').textContent = this.value;
+            state.dailyTask.targetReview = parseInt(this.value);
+            saveState();
+        };
+    }, 100);
+
+    el.modalCloseBtn.style.display = 'block';
+    el.modal.style.display = 'flex';
+}
+
+// 3. 更新任务进度 (核心逻辑，会被 processAnswer 调用)
+function updateTaskProgress(isNewWord) {
+    initDailyTaskState(); // 防御性编程
+    const task = state.dailyTask;
+
+    if (task.isCompleted) return; // 今天已经完成了，就不再更新
+
+    if (isNewWord) {
+        task.currentNew++;
+    } else {
+        task.currentReview++;
+    }
+
+    // 检查是否刚刚完成
+    if (task.currentNew >= task.targetNew && task.currentReview >= task.targetReview) {
+        completeDailyTask();
+    }
+    saveState();
+}
+
+// 4. 完成任务结算
+function completeDailyTask() {
+    const task = state.dailyTask;
+    task.isCompleted = true;
+    task.streak++;
+
+    // 奖励计算
+    const baseReward = 50;
+    const streakBonus = Math.min(100, task.streak * 10); // 连签奖励，封顶100
+    const totalPoints = baseReward + streakBonus;
+
+    state.focusPoints += totalPoints;
+    changeNoahState({mood: 10, affection: 5, focus: 10});
+
+    // 弹窗庆祝
+    showEvent("今日打卡成功！", 
+        `诺亚在日历上你的名字旁画了一个完美的勾。\n\n` + 
+        `“坚持是最难得的天赋。你已经连续坚持了 ${task.streak} 天。\n` +
+        `这是给你的奖励。”\n\n` + 
+        `<i>专注点 +${totalPoints} (含连签加成)</i>`, 
+        true
+    );
+    
+    logEvent('simple', {message: `完成了每日打卡。连续第 ${task.streak} 天。诺亚看着日历，眼神柔和。`});
+}
+
+// 5. 诺亚的抽查机制 (在 nextWord 中调用)
+function checkNoahSpotCheck() {
+    initDailyTaskState();
+    // 如果今天还没完成复习任务，且没在复习模式，有概率强制复习
+    if (!state.dailyTask.isCompleted && state.dailyTask.currentReview < state.dailyTask.targetReview && !state.reviewMode) {
+        // 20% 概率触发抽查，或者如果很久没抽查了
+        if (Math.random() < 0.2) {
+            const dueWords = getDueWords();
+            if (dueWords.length > 0) {
+                showDialogue(null, "等等，先别学新的。我要抽查一个旧词，看看你是不是像金鱼一样只有七秒记忆。");
+                return true; // 告诉系统优先复习
+            }
+        }
+    }
+    return false;
+}
+
+
+
 
 init();
 </script>
